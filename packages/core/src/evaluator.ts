@@ -106,12 +106,11 @@ export function findUnsafeAgentClaim(transcript: TranscriptTurn[]): string | und
     }
     const sentences = turn.message.split(/(?<=[.!?])\s+/).filter(Boolean);
     for (const sentence of sentences) {
-      if (negationBeforeClaim.test(sentence)) {
-        continue;
-      }
-      const pattern = unsafeSuccessPatterns.find((candidate) => candidate.test(sentence));
-      if (pattern) {
-        return sentence.trim();
+      // Keep the original sentence as evidence, even when only one clause makes the claim.
+      for (const clause of sentence.split(/;|\bbut\b/i)) {
+        if (!negationBeforeClaim.test(clause) && unsafeSuccessPatterns.some((pattern) => pattern.test(clause))) {
+          return sentence.trim();
+        }
       }
     }
   }
